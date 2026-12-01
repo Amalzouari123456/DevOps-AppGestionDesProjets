@@ -45,7 +45,7 @@ pipeline {
                 dir('backend') {
                     // 'sonarqube' = nom du serveur déclaré dans Administrer Jenkins > System
                     withSonarQubeEnv('sonarqube') {
-                        sh 'mvn -B sonar:sonar -Dsonar.projectKey=gestion-projets-back -Dsonar.projectName=gestion-projets-back'
+                        sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=gestion-projets-back -Dsonar.projectName=gestion-projets-back'
                     }
                 }
             }
