@@ -23,7 +23,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                // Récupérer le projet depuis GitHub
                 git branch: 'main', url: 'https://github.com/Amalzouari123456/DevOps-AppGestionDesProjets.git'
             }
         }
@@ -45,7 +44,6 @@ pipeline {
             steps {
                 dir('backend') {
                     // 'sonarqube' = nom du serveur déclaré dans Administrer Jenkins > System
-                    // Jenkins injecte automatiquement l'URL et le token (credential sonar-token)
                     withSonarQubeEnv('sonarqube') {
                         sh 'mvn -B sonar:sonar -Dsonar.projectKey=gestion-projets-back -Dsonar.projectName=gestion-projets-back'
                     }
@@ -55,8 +53,7 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
-                // Attend le résultat envoyé par le webhook SonarQube
-                // Si le Quality Gate échoue, le pipeline s'arrête (pas de Package)
+                // Attend le résultat du webhook SonarQube ; si Failed -> pipeline arrêté
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
@@ -66,7 +63,6 @@ pipeline {
         stage('Package') {
             steps {
                 dir('backend') {
-                    // Livrable (jar) généré dans backend/target
                     sh 'mvn -B package -DskipTests'
                 }
             }
@@ -80,7 +76,6 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 dir('backend') {
-                    // Construction de l'image avec le Dockerfile du dossier backend
                     sh "docker build -t ${env.IMAGE_NAME}:${env.BUILD_NUMBER} -t ${env.IMAGE_NAME}:latest ."
                 }
             }
@@ -88,7 +83,6 @@ pipeline {
 
         stage('Push Docker Hub') {
             steps {
-                // Connexion à Docker Hub avec le credential enregistré dans Jenkins
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
                                                   usernameVariable: 'DH_USER',
                                                   passwordVariable: 'DH_PASS')]) {
